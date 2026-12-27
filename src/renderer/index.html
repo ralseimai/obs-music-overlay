@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' http://127.0.0.1:* data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>OBS Music Overlay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l11-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="17" cy="16" r="3"></circle>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">OBS Music Overlay</div>
+        <div class="brand-sub">Music player, overlay and tag editor</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="pill" title="Local address of the overlay page. Add it as a Browser source in OBS.">
+        <span class="dot"></span>
+        <span id="pill-url" class="mono"></span>
+      </div>
+      <button id="btn-open-overlay" class="btn ghost" title="Open a transparent overlay window that stays on top of other windows">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 18v3"></path></svg>
+        <span id="btn-open-overlay-label">Overlay window</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel library">
+      <div class="panel-head">
+        <h2>Library</h2>
+        <div class="lib-head-right">
+          <span id="lib-count" class="muted small"></span>
+          <button id="btn-clear" class="btn ghost tiny" title="Remove all tracks from the library">Clear</button>
+        </div>
+      </div>
+      <div class="lib-actions">
+        <button id="btn-add-files" class="btn primary small">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add files
+        </button>
+        <button id="btn-add-folder" class="btn ghost small">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          Add folder
+        </button>
+      </div>
+      <ul id="track-list" class="track-list"></ul>
+      <div id="lib-empty" class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+        <div class="empty-title">Your library is empty</div>
+        <div class="empty-text">Add MP3, FLAC or M4A files, or a whole folder. Click a cover to play. Click a row to edit its tags.</div>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="panel now">
+        <div class="np-cover" id="np-cover">
+          <img id="np-cover-img" alt="">
+          <div class="np-cover-fallback" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+          </div>
+        </div>
+        <div class="np-main">
+          <div class="np-head">
+            <div class="np-text">
+              <div id="np-title" class="np-title">Nothing playing</div>
+              <div id="np-artist" class="np-artist">Add music from your library to start</div>
+              <div id="np-album" class="np-album"></div>
+            </div>
+            <div id="np-format" class="badge hidden"></div>
+          </div>
+          <div class="seek-row">
+            <span id="np-cur" class="time">0:00</span>
+            <input id="seek" class="range" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek">
+            <span id="np-dur" class="time">0:00</span>
+          </div>
+          <div class="controls">
+            <div class="transport">
+              <button id="btn-shuffle" class="icon-btn" title="Shuffle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+              </button>
+              <button id="btn-prev" class="icon-btn" title="Previous track">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 19.2V4.8a.8.8 0 0 0-1.25-.66L8.5 11.34V5a1 1 0 0 0-2 0v14a1 1 0 0 0 2 0v-6.34l9.25 7.2A.8.8 0 0 0 19 19.2Z"/></svg>
+              </button>
+              <button id="btn-play" class="play-btn" title="Play / Pause">
+                <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4.6a1 1 0 0 0-1.5.86v13.08a1 1 0 0 0 1.5.86l11.2-6.54a1 1 0 0 0 0-1.72Z"/></svg>
+                <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4.5" width="4.2" height="15" rx="1.3"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3"/></svg>
+              </button>
+              <button id="btn-next" class="icon-btn" title="Next track">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 19.2V4.8a.8.8 0 0 1 1.25-.66l9.25 7.2V5a1 1 0 0 1 2 0v14a1 1 0 0 1-2 0v-6.34l-9.25 7.2A.8.8 0 0 1 5 19.2Z"/></svg>
+              </button>
+              <button id="btn-repeat" class="icon-btn" title="Repeat: off">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                <span id="repeat-one-badge" class="badge-one hidden">1</span>
+              </button>
+            </div>
+            <div class="volume">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+              <input id="volume" class="range" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel editor-panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>Metadata</h2>
+              <div id="editor-file" class="sub">Select a track in the library to edit its tags.</div>
+            </div>
+            <div id="editor-format" class="badge hidden"></div>
+          </div>
+          <div class="editor-body">
+            <div class="cover-edit">
+              <div class="cover-preview" id="cover-preview">
+                <img id="cover-img" alt="">
+                <div class="cover-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+                </div>
+              </div>
+              <div class="cover-actions">
+                <button id="btn-pick-cover" class="btn ghost small">Choose image…</button>
+                <button id="btn-remove-cover" class="btn ghost small danger">Remove cover</button>
+                <div class="hint small">JPEG or PNG, up to 12 MB. Saved inside the file.</div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label class="field span2"><span>Title</span><input id="f-title" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+              <label class="field"><span>Artist</span><input id="f-artist" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+              <label class="field"><span>Album</span><input id="f-album" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+              <label class="field"><span>Album artist</span><input id="f-albumArtist" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+              <label class="field"><span>Genre</span><input id="f-genre" type="text" maxlength="100" autocomplete="off" spellcheck="false"></label>
+              <label class="field"><span>Track number</span><input id="f-track" type="text" maxlength="12" inputmode="numeric" autocomplete="off"></label>
+              <label class="field"><span>Year</span><input id="f-year" type="text" maxlength="12" inputmode="numeric" autocomplete="off"></label>
+              <label class="field span2"><span>Comment</span><input id="f-comment" type="text" maxlength="500" autocomplete="off"></label>
+            </div>
+          </div>
+          <div class="editor-foot">
+            <span id="editor-status" class="status"></span>
+            <div class="editor-buttons">
+              <button id="btn-revert" class="btn ghost">Revert</button>
+              <button id="btn-save" class="btn primary">Save changes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel overlay-panel">
+          <div class="panel-head">
+            <h2>Overlay</h2>
+          </div>
+          <div class="hint">In OBS Studio, add a <b>Browser</b> source and paste this address. Set width <b>1280</b> and height <b>720</b>.</div>
+          <div class="url-row">
+            <input id="overlay-url" class="mono" type="text" readonly spellcheck="false" aria-label="Browser source URL">
+            <button id="btn-copy-url" class="btn primary small">Copy address</button>
+          </div>
+          <div class="toggles">
+            <label class="check"><input type="checkbox" data-opt="showCover"><span>Show cover art</span></label>
+            <label class="check"><input type="checkbox" data-opt="showAlbum"><span>Show album name</span></label>
+            <label class="check"><input type="checkbox" data-opt="showProgress"><span>Show progress bar</span></label>
+            <label class="check"><input type="checkbox" data-opt="showTime"><span>Show time stamps</span></label>
+            <label class="check"><input type="checkbox" data-opt="hideWhenPaused"><span>Hide when playback is paused</span></label>
+          </div>
+          <div class="accent-row">
+            <span class="label">Accent color</span>
+            <div class="swatches" id="swatches">
+              <button class="swatch" data-color="#7dd3fc" style="--c:#7dd3fc" title="Sky"></button>
+              <button class="swatch" data-color="#a78bfa" style="--c:#a78bfa" title="Violet"></button>
+              <button class="swatch" data-color="#fb7185" style="--c:#fb7185" title="Rose"></button>
+              <button class="swatch" data-color="#fbbf24" style="--c:#fbbf24" title="Amber"></button>
+              <button class="swatch" data-color="#34d399" style="--c:#34d399" title="Mint"></button>
+              <button class="swatch" data-color="#f8fafc" style="--c:#f8fafc" title="White"></button>
+            </div>
+            <input type="color" id="accent-picker" value="#7dd3fc" title="Pick a color">
+          </div>
+          <div class="hint small">The overlay window shows the same widget on your desktop. Drag it anywhere. Use it in OBS with a Window Capture, or just as a preview.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <audio id="audio" preload="auto"></audio>
+  <script src="app.js"></script>
+</body>
+</html>

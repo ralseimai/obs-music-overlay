@@ -1,0 +1,46 @@
+{
+  "name": "obs-music-overlay",
+  "productName": "OBS Music Overlay",
+  "version": "1.0.0",
+  "description": "Music player and now-playing overlay for OBS Studio, with built-in tag editing.",
+  "author": "OBS Music Overlay",
+  "main": "entry.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "bun test",
+    "smoke": "electron test/smoke.js",
+    "icon": "electron build/make-icon.js",
+    "pack": "bun build/dist.js --dir",
+    "dist": "bun build/dist.js"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.obsmo.musicoverlay",
+    "productName": "OBS Music Overlay",
+    "files": [
+      "entry.js",
+      "main.js",
+      "src/**/*",
+      "build/icon.ico"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "OBS-Music-Overlay-Setup-${version}.${ext}"
+    }
+  }
+}

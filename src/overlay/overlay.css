@@ -1,0 +1,276 @@
+:root {
+  --accent: #7dd3fc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 28px;
+  overflow: hidden;
+  color: #fff;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The Electron overlay window is frameless and transparent: fill it and let the user drag it. */
+html.electron body {
+  padding: 0;
+  height: 100vh;
+  align-items: stretch;
+  justify-content: stretch;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.widget {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: 560px;
+  max-width: 100%;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(24, 28, 38, 0.88), rgba(11, 13, 19, 0.92));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  opacity: 1;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+html.electron .widget {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+}
+
+.widget.is-hidden {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+}
+
+/* ---------- cover ---------- */
+
+.cover {
+  position: relative;
+  flex: 0 0 auto;
+  width: 118px;
+  height: 118px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1a1f2d;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.9);
+  background: radial-gradient(120% 120% at 18% 8%, var(--accent) 0%, #1b2233 58%, #0e1220 100%);
+}
+
+.cover-fallback svg {
+  width: 46px;
+  height: 46px;
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+.widget.has-cover .cover-fallback {
+  display: none;
+}
+
+.widget.no-cover .cover {
+  display: none;
+}
+
+.widget.has-cover .cover img {
+  display: block;
+}
+
+.widget:not(.has-cover) .cover img {
+  display: none;
+}
+
+/* ---------- text ---------- */
+
+.info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 2px 3px 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+.artist {
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.3;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.album {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- equalizer bars ---------- */
+
+.bars {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  padding-top: 3px;
+}
+
+.bars span {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: bottom;
+  transform: scaleY(0.28);
+  opacity: 0.45;
+  transition: opacity 0.3s ease;
+}
+
+.widget.playing .bars span {
+  opacity: 0.95;
+  animation: eq 900ms ease-in-out infinite;
+}
+
+.widget.playing .bars span:nth-child(2) {
+  animation-delay: -450ms;
+  animation-duration: 760ms;
+}
+
+.widget.playing .bars span:nth-child(3) {
+  animation-delay: -200ms;
+  animation-duration: 1050ms;
+}
+
+.widget.playing .bars span:nth-child(4) {
+  animation-delay: -620ms;
+  animation-duration: 820ms;
+}
+
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.22); }
+  50% { transform: scaleY(1); }
+}
+
+/* ---------- progress ---------- */
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.time {
+  flex: 0 0 auto;
+  min-width: 32px;
+  font-size: 11.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.time.end {
+  text-align: right;
+}
+
+.bar {
+  position: relative;
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #ffffff);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+/* ---------- options ---------- */
+
+.widget.no-album .album { display: none; }
+.widget.no-progress .progress-row { display: none; }
+.widget.no-time .time { display: none; }
+
+.widget.no-album .info {
+  justify-content: center;
+  gap: 6px;
+}
+
+.widget.no-album .progress-row {
+  margin-top: 0;
+}

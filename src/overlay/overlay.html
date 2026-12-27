@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OBS Music Overlay</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <div id="root" class="widget no-cover no-track" aria-live="polite">
+    <div class="cover">
+      <img id="cover" alt="">
+      <div class="cover-fallback" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l11-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="17" cy="16" r="3"></circle>
+        </svg>
+      </div>
+    </div>
+    <div class="info">
+      <div class="head">
+        <div class="text">
+          <div id="title" class="title"></div>
+          <div id="artist" class="artist"></div>
+          <div id="album" class="album"></div>
+        </div>
+        <div class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="progress-row">
+        <span id="time-cur" class="time start">0:00</span>
+        <div class="bar"><div id="fill" class="fill"></div></div>
+        <span id="time-dur" class="time end">0:00</span>
+      </div>
+    </div>
+  </div>
+  <script src="overlay.js"></script>
+</body>
+</html>
